@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  logcat-viewer:
+    build: .
+    container_name: logcat-viewer
+    ports:
+      - "5900:5900"  # VNC port for remote access
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb  # USB devices for ADB
+    privileged: true  # Required for USB device access
+    environment:
+      - DISPLAY=:99
+      - ELECTRON_DISABLE_SECURITY_WARNINGS=true
+    restart: unless-stopped
+
+  # Optional: VNC web client for browser access
+  novnc:
+    image: theasp/novnc:latest
+    container_name: logcat-viewer-novnc
+    ports:
+      - "8080:8080"  # Web VNC access
+    environment:
+      - DISPLAY_WIDTH=1024
+      - DISPLAY_HEIGHT=768
+      - RUN_XTERM=no
+    depends_on:
+      - logcat-viewer
+    restart: unless-stopped
